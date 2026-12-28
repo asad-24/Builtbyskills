@@ -4,11 +4,9 @@ import Image from "next/image"
 import Link from "next/link"
 import {
   ArrowDown,
-  ArrowRight,
   ArrowUpRight,
   BadgeCheck,
   Check,
-  ChevronRight,
   CircleDollarSign,
   Compass,
   GalleryHorizontalEnd,
@@ -25,14 +23,11 @@ import {
   Trophy,
   Users,
   X,
-  type LucideIcon,
 } from "lucide-react"
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
-  type MouseEvent,
   type ReactNode,
 } from "react"
 import gsap from "gsap"
@@ -43,62 +38,12 @@ import { MagneticButton } from "@/components/animations/magnetic-button"
 import { useIsMobile } from "@/hooks/use-is-mobile"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { cn } from "@/lib/utils"
-import { getTrackDetailsHref, getTrackOverview } from "@/lib/courses/catalog"
+import { getTrackDetailsHref } from "@/lib/courses/catalog"
+import { SkillGrid, type SkillTrack } from "@/components/builtbyskills/skill-grid"
 
 gsap.registerPlugin(ScrollTrigger)
 
-type Course = {
-  id: string
-  number: string
-  title: string
-  description: string
-  icon: LucideIcon
-  image: string
-  imageAlt: string
-  className: string
-}
-
-type Skill = {
-  id: string
-  name: string
-  slug: string
-  description: string | null
-  image: string | null
-  image_alt: string | null
-  icon_name: string
-  position: number
-  is_active: boolean
-}
-
-const iconNameMap: Record<string, LucideIcon> = {
-  target: Target,
-  shoppingbag: ShoppingBag,
-  shopping: ShoppingBag,
-  packagecheck: PackageCheck,
-  package: PackageCheck,
-  badgecheck: BadgeCheck,
-  badge: BadgeCheck,
-  pentool: PenTool,
-  pen: PenTool,
-  compass: Compass,
-  users: Users,
-  galleryhorizontalend: GalleryHorizontalEnd,
-  gallery: GalleryHorizontalEnd,
-  trophy: Trophy,
-  messagesquare: MessageSquare,
-  message: MessageSquare,
-  rocket: Rocket,
-  circledollarsign: CircleDollarSign,
-  dollar: CircleDollarSign,
-  sparkles: Sparkles,
-}
-
-function resolveIcon(name: string): LucideIcon {
-  const key = name.toLowerCase().replace(/[^a-z0-9]/g, "")
-  return iconNameMap[key] ?? Target
-}
-
-const fallbackCourses: Course[] = [
+const skillTracks: SkillTrack[] = [
   {
     id: "digital-marketing",
     number: "01",
@@ -108,7 +53,7 @@ const fallbackCourses: Course[] = [
     icon: Target,
     image: "/img/courses/digital-marketing.webp",
     imageAlt: "Digital marketing visual with campaign and audience graphics",
-    className: "lg:col-span-5 lg:row-span-2",
+    featured: true,
   },
   {
     id: "shopify",
@@ -118,7 +63,6 @@ const fallbackCourses: Course[] = [
     icon: ShoppingBag,
     image: "/img/courses/shopify.webp",
     imageAlt: "Shopify training visual with ecommerce store graphics",
-    className: "lg:col-span-3",
   },
   {
     id: "amazon",
@@ -128,7 +72,6 @@ const fallbackCourses: Course[] = [
     icon: PackageCheck,
     image: "/img/courses/amazon.webp",
     imageAlt: "Amazon marketplace training visual with package and rating graphics",
-    className: "lg:col-span-4",
   },
   {
     id: "ebay",
@@ -138,7 +81,6 @@ const fallbackCourses: Course[] = [
     icon: BadgeCheck,
     image: "/img/courses/ebay.webp",
     imageAlt: "eBay marketplace training visual with seller and listing graphics",
-    className: "lg:col-span-3",
   },
   {
     id: "graphic-design",
@@ -148,7 +90,6 @@ const fallbackCourses: Course[] = [
     icon: PenTool,
     image: "/img/courses/graphic-design.webp",
     imageAlt: "Graphic designing training visual with creative design workspace",
-    className: "lg:col-span-4",
   },
 ]
 
@@ -226,27 +167,9 @@ export function BuiltBySkillsLandingPage() {
   const pageRef = useRef<HTMLDivElement>(null)
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [skills, setSkills] = useState<Skill[]>([])
-  const [selectedTrack, setSelectedTrack] = useState<string>(fallbackCourses[0].id)
+  const [selectedTrack, setSelectedTrack] = useState<string>(skillTracks[0].id)
   const reducedMotion = useReducedMotion()
   const isMobile = useIsMobile()
-
-  useEffect(() => {
-    let cancelled = false
-
-    fetch("/api/skills")
-      .then((response) => response.json())
-      .then((data: Skill[]) => {
-        if (!cancelled) setSkills(Array.isArray(data) ? data : [])
-      })
-      .catch(() => {
-        if (!cancelled) setSkills([])
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   useEffect(() => {
     const updateHeader = () => setScrolled(window.scrollY > 24)
@@ -548,27 +471,7 @@ export function BuiltBySkillsLandingPage() {
     }
   }, [menuOpen])
 
-  const activeSkills = skills.filter((skill) => skill.is_active)
-  const displayCourses = useMemo(() => {
-    if (activeSkills.length > 0) {
-      return activeSkills.map((skill, index) => ({
-        id: skill.slug,
-        number: String(skill.position || index + 1).padStart(2, "0"),
-        title: skill.name,
-        description: skill.description || "",
-        icon: resolveIcon(skill.icon_name),
-        image: getTrackOverview(skill.slug)?.image || skill.image || "/img/builtbyskills-tracks.png",
-        imageAlt: skill.image_alt || skill.name,
-        className: "lg:col-span-4",
-      }))
-    }
-    return fallbackCourses
-  }, [activeSkills])
-
-  const selectedCourse =
-    displayCourses.find((course) => course.id === selectedTrack) ??
-    displayCourses[0] ??
-    fallbackCourses[0]
+  const selectedCourse = skillTracks.find(course => course.id === selectedTrack) ?? skillTracks[0]
 
   return (
     <div ref={pageRef} className="bbs-theme bg-[#02062C] text-[#FFFFFF]">
@@ -580,7 +483,7 @@ export function BuiltBySkillsLandingPage() {
       <main>
         <Hero />
         <SkillsSection
-          courses={displayCourses}
+          courses={skillTracks}
           selectedCourse={selectedCourse}
           selectedTrack={selectedTrack}
           setSelectedTrack={setSelectedTrack}
@@ -993,23 +896,27 @@ function SkillsSection({
   selectedTrack,
   setSelectedTrack,
 }: {
-  courses: Course[]
-  selectedCourse: Course
+  courses: SkillTrack[]
+  selectedCourse: SkillTrack
   selectedTrack: string
   setSelectedTrack: (track: string) => void
 }) {
   return (
     <section
       id="skills"
-      className="relative overflow-hidden bg-[#FFFFFF] px-4 pt-8 pb-24 text-[#02062C] sm:px-6 sm:pt-10 lg:px-8 lg:pt-12 lg:pb-32"
+      aria-labelledby="skills-heading"
+      className="relative scroll-mt-24 bg-[#FFFFFF] px-4 pt-8 pb-24 text-[#02062C] sm:px-6 sm:pt-10 lg:px-8 lg:pt-12 lg:pb-32"
     >
       <div className="mx-auto max-w-[1500px]">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div data-reveal>
             <SectionLabel>CHOOSE YOUR DIRECTION</SectionLabel>
-            <h2 className="text-4xl font-black uppercase leading-[0.92] sm:text-5xl lg:text-6xl">
+            <h2 id="skills-heading" className="text-4xl font-black uppercase leading-[0.98] tracking-tight sm:text-5xl lg:text-6xl">
               Choose Your Track
             </h2>
+            <p className="mt-5 max-w-lg text-sm leading-7 text-[#4D506B] sm:text-base">
+              Build practical skills. Create work you’re proud of. Take your next step with guided, hands-on learning.
+            </p>
           </div>
           <div className="max-w-xl" data-reveal>
             <div className="flex flex-wrap gap-2">
@@ -1017,8 +924,11 @@ function SkillsSection({
                 <button
                   key={course.id}
                   type="button"
+                  aria-label={course.title}
+                  aria-pressed={selectedTrack === course.id}
+                  aria-controls={course.id}
                   className={cn(
-                    "rounded-full border px-4 py-2 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#02062C]",
+                    "min-h-11 rounded-full border px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#02062C]",
                     selectedTrack === course.id
                       ? "border-[#02062C] bg-[#02062C] text-[#FDBE01]"
                       : "border-[#02062C]/15 text-[#02062C]/66 hover:border-[#FDBE01] hover:text-[#02062C]"
@@ -1042,18 +952,7 @@ function SkillsSection({
 
         <MentorshipHighlight />
 
-        <div
-          className="mt-8 grid auto-rows-[minmax(290px,auto)] gap-4 md:grid-cols-2 lg:auto-rows-[420px] lg:grid-cols-12"
-          data-stagger
-        >
-          {courses.map((course) => (
-            <CourseCard
-              key={course.id}
-              course={course}
-              selected={selectedTrack === course.id}
-            />
-          ))}
-        </div>
+        <SkillGrid courses={courses} selectedTrack={selectedTrack} />
       </div>
     </section>
   )
@@ -1077,90 +976,6 @@ function MentorshipHighlight() {
         {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
       </button>
     </div>
-  )
-}
-
-function CourseCard({
-  course,
-  selected,
-}: {
-  course: Course
-  selected: boolean
-}) {
-  const cardRef = useRef<HTMLElement>(null)
-  const reducedMotion = useReducedMotion()
-  const Icon = course.icon
-
-  const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
-    if (reducedMotion || !cardRef.current) return
-
-    const rect = cardRef.current.getBoundingClientRect()
-    const x = (event.clientX - rect.left) / rect.width - 0.5
-    const y = (event.clientY - rect.top) / rect.height - 0.5
-
-    cardRef.current.style.transform = `perspective(900px) rotateX(${
-      y * -3
-    }deg) rotateY(${x * 4}deg) translateY(-4px)`
-  }
-
-  const handleMouseLeave = () => {
-    if (!cardRef.current) return
-    cardRef.current.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)"
-  }
-
-  return (
-    <article
-      id={course.id}
-      ref={cardRef}
-      data-stagger-item
-      className={cn(
-        "group relative flex min-h-[310px] flex-col overflow-hidden rounded-[1.4rem] border bg-[#02062C] text-[#FFFFFF] transition-[border-color,box-shadow,transform] duration-300",
-        selected
-          ? "border-[#FDBE01]"
-          : "border-white/10 hover:border-[#FDBE01]/60",
-        course.className
-      )}
-      onMouseLeave={handleMouseLeave}
-      onMouseMove={handleMouseMove}
-    >
-      <div className="relative min-h-48 flex-1 bg-[#02062C]">
-        <Image
-          src={course.image}
-          alt={course.imageAlt}
-          fill
-          sizes="(min-width: 1024px) 42vw, (min-width: 768px) 50vw, 100vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-        />
-        <span className="absolute left-4 top-4 rounded-full bg-[#02062C] px-3 py-1 text-xs font-bold text-white">{course.number}</span>
-        <span className="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-[#02062C] text-[#FDBE01]">
-          <Icon className="size-4" />
-        </span>
-      </div>
-      <div className="relative z-10 border-t border-white/10 bg-[#02062C] p-6">
-        <h3 className="text-2xl font-black uppercase leading-none transition-transform duration-300 group-hover:translate-x-1 sm:text-3xl">
-          {course.title}
-        </h3>
-        <p className="mt-4 max-w-md text-base leading-7 text-white/65">
-          {course.description}
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link
-            href={getTrackDetailsHref(course.id)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/14 px-4 text-sm font-bold text-white transition-colors hover:border-[#FDBE01] hover:text-[#FDBE01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDBE01]"
-          >
-            Learn More
-            <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-          <Link
-            href={getTrackDetailsHref(course.id)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#FDBE01] px-4 text-sm font-black text-[#02062C] transition-colors hover:bg-[#FFD34D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDBE01]"
-          >
-            Join Track
-            <ChevronRight className="size-4" />
-          </Link>
-        </div>
-      </div>
-    </article>
   )
 }
 
