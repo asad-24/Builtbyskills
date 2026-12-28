@@ -227,7 +227,7 @@ export async function getEnrollmentPageData() {
     const [courses, paymentMethods] = await Promise.all([
       supabase
         .from("courses")
-        .select("id, title, price, currency")
+        .select("id, title, slug, price, currency")
         .eq("status", "published")
         .order("title"),
       supabase.from("payment_methods").select("*").eq("is_active", true).order("display_name"),

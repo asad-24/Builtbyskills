@@ -11,6 +11,7 @@ vi.mock("@/lib/database/browser", () => ({
 
 import { submitEnrollmentAction } from "@/actions/public"
 import { EnrollmentForm } from "@/components/public/enrollment-form"
+import { aiCourseCopy } from "@/lib/courses/catalog"
 
 const courseId = "550e8400-e29b-41d4-a716-446655440000"
 const methodId = "550e8400-e29b-41d4-a716-446655440001"
@@ -42,6 +43,12 @@ describe("EnrollmentForm validation", () => {
     upload.mockResolvedValue({ error: null })
   })
   afterEach(() => vi.unstubAllGlobals())
+
+  it.each(["digital-marketing", "graphic-design"] as const)("displays %s's new title while retaining its enrollment ID", slug => {
+    render(<EnrollmentForm courses={[{ id: courseId, slug: `${slug}-18ffb88a`, title: "Legacy course title", price: 5000, currency: "PKR" }]} methods={[]} initialCourseId={courseId} />)
+    expect(screen.getByRole("option", { name: new RegExp(aiCourseCopy[slug].title) })).toHaveValue(courseId)
+    expect(screen.getByLabelText("Selected course")).toHaveValue(courseId)
+  })
 
   it("blocks empty submission, shows friendly field errors, and focuses name", async () => {
     setup()

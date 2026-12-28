@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { getPublicCourseBySlug, getPublicCourses } from "@/features/admin/data"
 import { getTrackOverview } from "@/lib/courses/catalog"
 import { formatMoney } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -43,7 +44,9 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
   const course = result.data
   const title = overview?.title ?? course.title
   const modules = overview?.modules ?? []
-  const outcomes = course.outcomes?.length ? course.outcomes : modules.map(module => module.title)
+  const outcomes = overview?.mentorship
+    ? [...new Set([...modules.map(module => module.title), ...(course.outcomes ?? [])])]
+    : course.outcomes?.length ? course.outcomes : modules.map(module => module.title)
   const sections = course.course_sections ?? []
   const requirements = course.requirements?.length ? course.requirements : ["A laptop or desktop computer", "A reliable internet connection", "Time to practise between sessions"]
 
@@ -59,17 +62,19 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
             <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-white/60">
               <Link href="/" className="hover:text-white">Home</Link><ChevronRight className="size-3" />
               <Link href="/courses" className="hover:text-white">Courses</Link><ChevronRight className="size-3" />
-              <span aria-current="page" className="text-white">{title}</span>
+              <span aria-current="page" className="min-w-0 break-words text-white">{title}</span>
             </nav>
             <div className="mt-12 grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-              <div>
+              <div className="min-w-0">
                 <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#FDBE01]"><span className="h-px w-8 bg-current" />{course.category || "Practical skills training"}</p>
-                <h1 className="mt-5 max-w-2xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">{title}</h1>
+                <h1 className={cn("mt-5 max-w-2xl break-words text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl", overview?.mentorship && "text-balance text-3xl leading-[1.12] sm:text-4xl lg:text-5xl")}>
+                  {overview?.mentorship ? <><span className="text-[#FDBE01]">AI-Powered</span>{" "}{title.slice("AI-Powered ".length)}</> : title}
+                </h1>
                 <p className="mt-6 max-w-xl text-base leading-8 text-white/70 sm:text-lg">{overview?.summary ?? course.description}</p>
                 <div className="mt-7 flex flex-wrap gap-3 text-xs font-medium">
                   <span className="rounded-full border border-white/20 px-4 py-2">{course.level || "Practical learning"}</span>
                   <span className="rounded-full border border-white/20 px-4 py-2">{course.duration_text || "Flexible schedule"}</span>
-                  <span className="inline-flex items-center gap-2 rounded-full bg-[#FDBE01]/10 px-4 py-2 text-[#FDBE01]"><Sparkles className="size-3.5" />Free Fiverr mentorship</span>
+                  <span className={cn("inline-flex items-center gap-2 rounded-full bg-[#FDBE01]/10 px-4 py-2 text-[#FDBE01]", overview?.mentorship && "border border-[#FDBE01]/40 font-bold leading-5")}><Sparkles className="size-3.5 shrink-0" />{overview?.mentorship ?? "Free Fiverr mentorship"}</span>
                 </div>
                 <a href="#curriculum" className="mt-9 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#FDBE01] px-6 text-sm font-bold text-[#02062C] transition-colors hover:bg-[#FFD34D]">Explore the curriculum<ArrowDown className="size-4" /></a>
               </div>
@@ -116,7 +121,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
               <h2 className="mt-3 text-xl font-bold text-[#02062C]">Learn with a clear direction.</h2>
               <p className="mt-4 text-sm leading-7 text-slate-600">Practical training, projects, and support as you develop your skills.</p>
               <div className="my-6 border-y border-slate-200 py-5"><p className="text-xs text-slate-500">Course fee</p><p className="mt-1 text-3xl font-bold tracking-tight text-[#02062C]">{formatMoney(course.price, course.currency)}</p></div>
-              <ul className="grid gap-4 text-sm text-slate-600">{["Practical lessons and projects", "Course learning resources", "Free Fiverr mentorship", "Client outreach guidance"].map(item => <li key={item} className="flex gap-3"><Check className="size-4 shrink-0 text-[#9B7300]" />{item}</li>)}</ul>
+              <ul className="grid gap-4 text-sm text-slate-600">{["Practical lessons and projects", "Course learning resources", overview?.mentorship ?? "Free Fiverr mentorship", "Client outreach guidance"].map(item => <li key={item} className="flex gap-3"><Check className="size-4 shrink-0 text-[#9B7300]" />{item}</li>)}</ul>
               <p className="mt-6 text-xs leading-6 text-slate-500">Review the curriculum, then select Enroll Now to continue to the enrollment form.</p>
               <Link href="/contact" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#02062C]">Have a question? Talk to us<ArrowUpRight className="size-4" /></Link>
             </div>

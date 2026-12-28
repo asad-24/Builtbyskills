@@ -5,12 +5,13 @@ import { Target } from "lucide-react"
 import "@/test/mocks/next-link"
 import { render, screen } from "@/test/utils/render"
 import { SkillGrid, type SkillTrack } from "@/components/builtbyskills/skill-grid"
+import { getTrackOverview } from "@/lib/courses/catalog"
 
 const tracks: SkillTrack[] = ["digital-marketing", "shopify", "amazon", "ebay", "graphic-design"].map((slug, index) => ({
   id: slug,
   number: String(index + 1).padStart(2, "0"),
-  title: ["Digital Marketing", "Shopify", "Amazon", "eBay", "Graphic Designing"][index],
-  description: `Practical ${slug} training`,
+  title: getTrackOverview(slug)?.title ?? slug,
+  description: getTrackOverview(slug)?.summary ?? slug,
   image: `/img/courses/${slug}.webp`,
   imageAlt: `${slug} workspace`,
   icon: Target,
@@ -29,6 +30,11 @@ describe("skill track navigation", () => {
       expect(card.getByRole("img", { name: track.imageAlt })).toHaveAttribute("loading", "lazy")
       expect(card.getByRole("link", { name: `Learn more about ${track.title}` })).toHaveAttribute("href", `/courses/${track.id}`)
       expect(card.getByRole("link", { name: `Join ${track.title} track` })).toHaveAttribute("href", `/courses/${track.id}`)
+      if (["digital-marketing", "graphic-design"].includes(track.id)) {
+        expect(card.getByText("Free Fiverr Mentorship Included")).toBeInTheDocument()
+      } else {
+        expect(card.queryByText("Free Fiverr Mentorship Included")).not.toBeInTheDocument()
+      }
     }
   })
 })

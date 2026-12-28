@@ -6,6 +6,7 @@ import "@/test/mocks/next-image"
 import { render, screen } from "@/test/utils/render"
 import { CourseCard } from "@/components/public/public-ui"
 import type { Course } from "@/types/lms"
+import { aiCourseCopy } from "@/lib/courses/catalog"
 
 const mockCourse: Course = {
   id: "course-1",
@@ -29,6 +30,15 @@ const mockCourse: Course = {
 }
 
 describe("CourseCard", () => {
+  it.each(["digital-marketing", "graphic-design"] as const)("updates %s public copy without changing its persisted route", slug => {
+    const copy = aiCourseCopy[slug]
+    render(<CourseCard course={{ ...mockCourse, slug: `${slug}-18ffb88a`, title: "Legacy course title", short_description: "Legacy description" }} />)
+    expect(screen.getByRole("heading", { name: copy.title })).toBeInTheDocument()
+    expect(screen.getByText(copy.summary)).toBeInTheDocument()
+    expect(screen.getByText(copy.mentorship)).toBeInTheDocument()
+    expect(screen.queryByText("Legacy course title")).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Explore Course" })).toHaveAttribute("href", `/courses/${slug}-18ffb88a`)
+  })
   it("supports optional category and audience without empty badges or broken enrollment links", () => {
     const { container } = render(<CourseCard course={{ ...mockCourse, category: "", level: "", currency: "USD", price: 25.5 }} />)
     expect(container.querySelectorAll("span")).toHaveLength(2)

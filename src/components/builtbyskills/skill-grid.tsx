@@ -1,16 +1,17 @@
 "use client"
 
 import Image from "next/image"
-import { ArrowRight, ChevronRight, type LucideIcon } from "lucide-react"
+import { ArrowRight, ChevronRight, Sparkles, type LucideIcon } from "lucide-react"
 
 import { NavigationLink } from "@/components/public/navigation-link"
-import { getTrackDetailsHref } from "@/lib/courses/catalog"
+import { getTrackDetailsHref, getTrackOverview } from "@/lib/courses/catalog"
 import { cn } from "@/lib/utils"
 
 export type SkillTrack = {
   id: string
   number: string
   title: string
+  navigationTitle?: string
   description: string
   icon: LucideIcon
   image: string
@@ -34,6 +35,7 @@ export function SkillGrid({ courses, selectedTrack }: {
 function SkillCard({ course, selected }: { course: SkillTrack; selected: boolean }) {
   const Icon = course.icon
   const href = getTrackDetailsHref(course.id)
+  const mentorship = getTrackOverview(course.id)?.mentorship
 
   return (
     <article
@@ -72,12 +74,15 @@ function SkillCard({ course, selected }: { course: SkillTrack; selected: boolean
         <h3 id={`${course.id}-title`} className={cn(
           "break-words text-[1.4rem] font-extrabold uppercase leading-tight tracking-tight xl:text-2xl",
           course.featured && "sm:text-3xl lg:text-[2rem] xl:text-4xl",
+          mentorship && "text-balance text-[1.375rem] normal-case leading-[1.18] xl:text-[1.625rem]",
+          mentorship && course.featured && "sm:text-[1.75rem] lg:text-[1.75rem] xl:text-[2rem]",
         )}>
-          {course.title}
+          {mentorship && course.title.startsWith("AI-Powered ") ? <><span className="text-[#FDBE01]">AI-Powered</span>{" "}{course.title.slice("AI-Powered ".length)}</> : course.title}
         </h3>
-        <p className="mb-6 mt-3 max-w-md text-sm leading-6 text-[#CED3EC]">
+        <p className={cn("mt-3 max-w-md text-sm leading-6 text-[#CED3EC]", !mentorship && "mb-6")}>
           {course.description}
         </p>
+        {mentorship ? <p className="mb-6 mt-4 inline-flex w-fit items-center gap-2 rounded-lg border border-[#FDBE01]/30 bg-[#FDBE01]/10 px-3 py-2 text-xs font-bold leading-5 text-[#FDBE01]"><Sparkles aria-hidden="true" className="size-3.5 shrink-0" /><span>{mentorship}</span></p> : null}
         <div className="mt-auto grid w-full max-w-sm grid-cols-2 gap-2.5">
           <NavigationLink
             href={href}

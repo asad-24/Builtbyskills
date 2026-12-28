@@ -38,7 +38,7 @@ import { MagneticButton } from "@/components/animations/magnetic-button"
 import { useIsMobile } from "@/hooks/use-is-mobile"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { cn } from "@/lib/utils"
-import { getTrackDetailsHref } from "@/lib/courses/catalog"
+import { aiCourseCopy, getTrackDetailsHref } from "@/lib/courses/catalog"
 import { SkillGrid, type SkillTrack } from "@/components/builtbyskills/skill-grid"
 
 gsap.registerPlugin(ScrollTrigger)
@@ -47,9 +47,9 @@ const skillTracks: SkillTrack[] = [
   {
     id: "digital-marketing",
     number: "01",
-    title: "Digital Marketing",
-    description:
-      "Running Facebook & Instagram ads, targeting, scaling, budget optimization",
+    title: aiCourseCopy["digital-marketing"].title,
+    navigationTitle: aiCourseCopy["digital-marketing"].shortTitle,
+    description: aiCourseCopy["digital-marketing"].summary,
     icon: Target,
     image: "/img/courses/digital-marketing.webp",
     imageAlt: "Digital marketing visual with campaign and audience graphics",
@@ -85,8 +85,9 @@ const skillTracks: SkillTrack[] = [
   {
     id: "graphic-design",
     number: "05",
-    title: "Graphic Designing",
-    description: "Branding, social media creatives, client-ready designs",
+    title: aiCourseCopy["graphic-design"].title,
+    navigationTitle: aiCourseCopy["graphic-design"].shortTitle,
+    description: aiCourseCopy["graphic-design"].summary,
     icon: PenTool,
     image: "/img/courses/graphic-design.webp",
     imageAlt: "Graphic designing training visual with creative design workspace",
@@ -114,7 +115,7 @@ const pillars = [
   {
     number: "01",
     title: "In-Demand Skills",
-    copy: "Digital Marketing, Shopify, Amazon, eBay, and Graphic Designing.",
+    copy: "AI-powered performance marketing and advanced graphic design, alongside Shopify, Amazon, and eBay.",
     icon: Compass,
   },
   {
@@ -147,7 +148,7 @@ const journey = [
 ]
 
 const platformMarks = [
-  "Digital Marketing",
+  aiCourseCopy["digital-marketing"].shortTitle,
   "Shopify",
   "Amazon",
   "eBay",
@@ -155,11 +156,11 @@ const platformMarks = [
   "Adobe",
 ]
 const marqueeItems = [
-  "DIGITAL MARKETING",
+  aiCourseCopy["digital-marketing"].title,
   "SHOPIFY",
   "AMAZON",
   "EBAY",
-  "GRAPHIC DESIGN",
+  aiCourseCopy["graphic-design"].title,
   "FREELANCING",
 ]
 
@@ -665,9 +666,8 @@ function Hero() {
           </h1>
 
           <p className="hero-copy mt-4 sm:mt-7 lg:mt-4 max-w-2xl text-base leading-7 text-white/72 sm:text-lg">
-            Practical training in Digital Marketing, Shopify, Amazon, eBay,
-            Graphic
-            Designing — where you don&apos;t just get lectures, you get a real
+            Practical training in AI-powered performance marketing and advanced graphic design, Shopify, Amazon, and eBay
+            — where you don&apos;t just get lectures, you get a real
             path to earning.
           </p>
 
@@ -708,7 +708,7 @@ function Hero() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#02062C]/88 via-transparent to-transparent" />
           </div>
-          {["Digital Marketing", "Shopify", "Amazon", "eBay", "Design"].map(
+          {[aiCourseCopy["digital-marketing"].shortTitle, "Shopify", "Amazon", "eBay", aiCourseCopy["graphic-design"].shortTitle].map(
             (label, index) => (
               <span
                 key={label}
@@ -936,16 +936,17 @@ function SkillsSection({
                   onClick={() => setSelectedTrack(course.id)}
                 >
                   {selectedTrack === course.id ? "✓ " : ""}
-                  {course.title}
+                  {course.navigationTitle ?? course.title}
                 </button>
               ))}
             </div>
             <MagneticButton
               href={getTrackDetailsHref(selectedCourse.id)}
               tone="dark"
-              className="mt-5 min-h-13"
+              aria-label={`Join ${selectedCourse.title} Track`}
+              className={cn("mt-5 min-h-13", selectedCourse.navigationTitle && "max-w-full text-xs [&>span]:min-w-0 [&>svg]:shrink-0 sm:text-sm")}
             >
-              Join {selectedCourse.title} Track
+              Join {selectedCourse.navigationTitle ?? selectedCourse.title} Track
             </MagneticButton>
           </div>
         </div>
@@ -1038,7 +1039,7 @@ function TrustSection() {
         <div className="space-y-6" data-reveal>
           <p className="text-lg leading-8 text-[#4b4b4b]">
             Freelancing and digital skills are the fastest-growing career path
-            today. Digital Marketing, Shopify, Amazon, eBay, and Graphic Design
+            today. AI-powered performance marketing, advanced graphic design, Shopify, Amazon, and eBay
             — these are all skills with demand rising every day in the global
             market. Builtbyskills gives you exactly the training that works in
             the real market.

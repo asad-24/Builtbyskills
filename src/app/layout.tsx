@@ -17,11 +17,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://builtbyskills.com"),
   title: "Builtbyskills | Learn Digital Skills & Start Earning",
   description:
-    "Learn Digital Marketing, Shopify, Amazon, eBay and Graphic Designing through practical live classes, mentorship and Fiverr guidance with Builtbyskills.",
+    "Learn AI-powered performance marketing and advanced graphic design, Shopify, Amazon, and eBay with practical classes and free Fiverr mentorship at Builtbyskills.",
   openGraph: {
     title: "Builtbyskills | Learn Digital Skills & Start Earning",
     description:
-      "Practical live classes, mentorship, and Fiverr guidance for modern digital skills.",
+      "AI-powered performance marketing and advanced graphic design, practical live classes, and free Fiverr mentorship for modern digital careers.",
     siteName: "Builtbyskills",
     images: [
       {

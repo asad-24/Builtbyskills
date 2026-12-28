@@ -3,9 +3,25 @@ export type TrackOverview = {
   title: string
   image: string
   summary: string
+  mentorship?: string
   project: string
   modules: { title: string; topics: string[] }[]
 }
+
+export const aiCourseCopy = {
+  "digital-marketing": {
+    title: "AI-Powered Performance Marketing & Meta Ads Specialist",
+    shortTitle: "AI Performance Marketing",
+    summary: "Master Meta Ads, Google Ads, AI-driven campaign optimization, advanced audience targeting, retargeting, and profitable scaling strategies.",
+    mentorship: "Free Fiverr Mentorship Included",
+  },
+  "graphic-design": {
+    title: "AI-Powered Advanced Graphic Design",
+    shortTitle: "AI Graphic Design",
+    summary: "Master AI-driven design, prompt engineering, creative automation, professional branding, and next-generation visual content creation.",
+    mentorship: "Free Fiverr Mentorship Included",
+  },
+} as const
 
 export const trackOverviews: TrackOverview[] = [
   {
@@ -20,14 +36,14 @@ export const trackOverviews: TrackOverview[] = [
     ],
   },
   {
-    slug: "digital-marketing", title: "Digital Marketing", image: "/img/courses/digital-marketing.webp",
-    summary: "Plan, launch, and improve digital campaigns with a practical approach to audience research, creative strategy, paid media, and reporting.",
-    project: "Build a campaign plan with audience research, ad creatives, a testing budget, and a client-ready performance report.",
+    slug: "digital-marketing", ...aiCourseCopy["digital-marketing"], image: "/img/courses/digital-marketing.webp",
+    project: "Develop a performance marketing portfolio with a Meta Ads and Google Ads campaign plan, AI-assisted creatives, a conversion tracking framework, and a client-ready ROAS and scaling report.",
     modules: [
-      { title: "Strategy & audience research", topics: ["Marketing objectives and the customer journey", "Audience research and competitor analysis", "Content planning and campaign briefs"] },
-      { title: "Content & brand presence", topics: ["Social media strategy and content calendars", "Creative formats, messaging, and calls to action", "Search visibility and SEO fundamentals"] },
-      { title: "Paid campaigns & tracking", topics: ["Meta Ads Manager and campaign structure", "Audience targeting, creatives, and budget planning", "Pixel, event tracking, and retargeting fundamentals"] },
-      { title: "Optimization & client reporting", topics: ["Reading campaign metrics and performance reports", "Testing creatives and improving budget allocation", "Presenting results and managing client campaigns"] },
+      { title: "Performance strategy & Meta Ads specialization", topics: ["Performance marketing objectives, customer journeys, and campaign briefs", "Facebook and Instagram advertising in Meta Ads Manager", "Advanced audience research, segmentation, and targeting", "Creative strategy, placements, and campaign structure"] },
+      { title: "Google Ads & conversion tracking", topics: ["Google Ads search campaigns, keyword intent, and ad messaging", "Conversion tracking, Meta Pixel, and event measurement", "Reading attribution reports and measuring campaign performance"] },
+      { title: "AI-powered campaigns & marketing automation", topics: ["AI-driven advertising strategies and prompt engineering for ad creatives", "AI-assisted audience insights, creative testing, and campaign optimization", "Marketing automation, lead nurturing, and campaign workflows"] },
+      { title: "Retargeting, ROAS optimization & profitable scaling", topics: ["Retargeting audiences and customer journey campaigns", "ROAS, acquisition costs, and performance reporting", "Budget optimization, testing frameworks, and profitable scaling strategies"] },
+      { title: "Freelancing & free Fiverr mentorship", topics: ["Package Meta Ads and performance marketing services", "Create a Fiverr profile, focused gigs, and a campaign portfolio", "Client outreach, proposals, and professional reporting"] },
     ],
   },
   {
@@ -42,14 +58,14 @@ export const trackOverviews: TrackOverview[] = [
     ],
   },
   {
-    slug: "graphic-design", title: "Graphic Designing", image: "/img/courses/graphic-design.webp",
-    summary: "Develop a strong design foundation and learn to turn a brief into clear visual communication for brands, social media, and your portfolio.",
-    project: "Create a small brand identity and a coordinated social media campaign, presented as a polished portfolio case study.",
+    slug: "graphic-design", ...aiCourseCopy["graphic-design"], image: "/img/courses/graphic-design.webp",
+    project: "Build a professional brand identity and a coordinated AI-assisted visual content campaign, including a prompt library, an automated creative workflow, and a portfolio case study for freelance clients.",
     modules: [
-      { title: "Design foundations", topics: ["Composition, visual hierarchy, and spacing", "Color theory and typography", "Understanding briefs and visual references"] },
-      { title: "Tools & production workflow", topics: ["Photoshop layers, selections, and masks", "Photo editing, retouching, and image preparation", "Illustrator fundamentals and vector artwork"] },
-      { title: "Brand & marketing design", topics: ["Logo concepts and brand identity basics", "Social media creatives and campaign assets", "Print layouts and export preparation"] },
-      { title: "Portfolio & client delivery", topics: ["Presenting concepts and responding to feedback", "Organizing source files and final deliverables", "Building case studies and a freelance design offer"] },
+      { title: "Creative AI & prompt engineering", topics: ["AI-powered graphic design and generative AI tools", "Prompt engineering for creative direction and visual exploration", "Refining generated visuals for quality, consistency, and responsible use"] },
+      { title: "Advanced branding & visual communication", topics: ["Composition, visual hierarchy, typography, and color systems", "Professional branding, logo concepts, and brand identity systems", "Translating client briefs into clear visual communication"] },
+      { title: "AI-assisted content creation", topics: ["Generative AI workflows for next-generation visual content", "Photoshop AI features, retouching, and image compositing", "Illustrator vector artwork, social media creatives, and campaign assets"] },
+      { title: "Creative workflow automation & portfolio", topics: ["Automate repetitive creative tasks and adapt content across formats", "Combine AI tools with professional design workflows", "Present portfolio case studies and prepare client-ready deliverables"] },
+      { title: "Freelancing & free Fiverr mentorship", topics: ["Package AI-assisted design and branding services", "Build a Fiverr profile, focused gigs, and a professional portfolio", "Client communication, feedback, and freelance project delivery"] },
     ],
   },
   {

@@ -7,9 +7,10 @@ import { PaymentMethodSelector } from "@/components/public/payment-method-select
 import { PaymentScreenshotInput } from "@/components/public/payment-screenshot-input"
 import { enrollmentRequestSchema } from "@/lib/validations/lms"
 import { formatMoney } from "@/lib/format"
+import { getTrackOverview } from "@/lib/courses/catalog"
 
 type Props = {
-  courses: { id: string; title: string; price: number; currency: string }[]
+  courses: { id: string; title: string; slug?: string; price: number; currency: string }[]
   methods: React.ComponentProps<typeof PaymentMethodSelector>["methods"]
   initialCourseId?: string
 }
@@ -89,7 +90,10 @@ export function EnrollmentForm({ courses, methods, initialCourseId = "" }: Props
         <label htmlFor="enrollment-course">Selected course</label>
         <select id="enrollment-course" name="course_id" required value={values.course_id ?? ""} onChange={event => updateValue("course_id", event.target.value)} className={inputClass} {...errorProps("course_id")}>
           <option value="">Select a course</option>
-          {courses.map(course => <option key={course.id} value={course.id}>{course.title} - {formatMoney(course.price, course.currency)}</option>)}
+          {courses.map(course => {
+            const overview = getTrackOverview(course.slug ?? "")
+            return <option key={course.id} value={course.id}>{overview?.mentorship ? overview.title : course.title} - {formatMoney(course.price, course.currency)}</option>
+          })}
         </select>
         {errorMessage("course_id")}
       </div>

@@ -4,7 +4,7 @@ import { getPublicCourses } from "@/features/admin/data"
 
 export const metadata = {
   title: "Courses | Builtbyskills",
-  description: "Explore practical Builtbyskills courses in digital marketing, Shopify, Amazon, eBay, and graphic design.",
+  description: "Explore AI-powered performance marketing and advanced graphic design alongside Shopify, Amazon, and eBay, with practical training and free Fiverr mentorship.",
 }
 
 export default async function CoursesPage() {

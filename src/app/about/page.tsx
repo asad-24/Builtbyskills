@@ -1,3 +1,4 @@
+import { aiCourseCopy } from "@/lib/courses/catalog"
 import { PublicPageShell } from "@/components/public/site-shell"
 
 export const metadata = {
@@ -15,7 +16,7 @@ export default function AboutPage() {
             Builtbyskills helps students learn digital skills through structured courses, live classes, recorded lectures, downloadable resources, and mentorship.
           </p>
           <p>
-            The academy focuses on practical tracks such as Digital Marketing, Shopify, Amazon, eBay, and Graphic Design, with guidance that connects learning to freelancing, employment, and business opportunities.
+            The academy focuses on practical tracks such as {aiCourseCopy["digital-marketing"].title}, Shopify, Amazon, eBay, and {aiCourseCopy["graphic-design"].title}, with guidance that connects learning to freelancing, employment, and business opportunities.
           </p>
         </div>
       </main>
